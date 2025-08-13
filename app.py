@@ -18,7 +18,7 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "", "Please select a file to scan", ""
+        return "No file uploaded", "Please select a file to scan", ""
     
     if model is None:
         return "Error", "Model not loaded properly", ""
@@ -44,20 +44,20 @@ def predict_pe(file_path):
         if malware_class:
             status = "THREAT DETECTED"
             result = "This file appears to be malicious"
-            color = "#ff4d4d"  # Red
+            status_style = "background-color: #ffebee; color: #c62828; border: 2px solid #ef9a9a;"
         else:
             status = "FILE IS CLEAN"
             result = "This file appears to be safe"
-            color = "#28a745"  # Green
+            status_style = "background-color: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7;"
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
         
-        return gr.update(value=status, interactive=False, elem_classes=[], style={"color": color}), result, confidence_text
+        return status, result, confidence_text, status_style
         
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
+        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", ""
 
-# CSS for fixed two-column layout and colors
+# CSS for clean, fixed two-column layout
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -112,6 +112,8 @@ custom_css = """
     border-radius: 8px;
     min-height: 60px;
     margin-bottom: 15px;
+    text-align: center;
+    transition: all 0.3s ease;
 }
 
 .result-text, .confidence-text {
@@ -135,10 +137,10 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
         <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
     
-    # Fixed two-column layout
+    # Full-width two-column layout
     with gr.Row():
         # Left column: upload + scan
-        with gr.Column():
+        with gr.Column(scale=1):
             file_input = gr.File(
                 label="Select file to scan",
                 file_types=[".exe", ".dll", ".sys"],
@@ -153,7 +155,7 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
             )
         
         # Right column: outputs
-        with gr.Column():
+        with gr.Column(scale=1):
             status_output = gr.Textbox(
                 label="Status",
                 interactive=False,
@@ -174,7 +176,7 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output]
+        outputs=[status_output, result_output, confidence_output, status_output]
     )
 
 if __name__ == "__main__":
