@@ -18,10 +18,20 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "No file uploaded", "Please select a file to scan", "", ""
+        return {
+            "status": "No file uploaded",
+            "result": "Please select a file to scan",
+            "confidence": "",
+            "status_style": "error-status"
+        }
     
     if model is None:
-        return "Error", "Model not loaded properly", "", ""
+        return {
+            "status": "Error",
+            "result": "Model not loaded properly",
+            "confidence": "",
+            "status_style": "error-status"
+        }
     
     try:
         with open(file_path, "rb") as f:
@@ -42,20 +52,27 @@ def predict_pe(file_path):
         malware_class = int((prediction > 0.5).astype(int)[0][0])
         
         if malware_class:
-            status = "THREAT DETECTED"
-            result = "This file appears to be malicious"
-            status_class = "threat-detected"
+            return {
+                "status": "THREAT DETECTED",
+                "result": "This file appears to be malicious",
+                "confidence": f"Confidence: {confidence*100:.1f}%",
+                "status_style": "threat-detected"
+            }
         else:
-            status = "FILE IS CLEAN"
-            result = "This file appears to be safe"
-            status_class = "file-clean"
-        
-        confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
-        
-        return status, result, confidence_text, status_class
+            return {
+                "status": "FILE IS CLEAN",
+                "result": "This file appears to be safe",
+                "confidence": f"Confidence: {(1-confidence)*100:.1f}%",
+                "status_style": "file-clean"
+            }
         
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", "error-status"
+        return {
+            "status": "Error",
+            "result": "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).",
+            "confidence": "",
+            "status_style": "error-status"
+        }
 
 # CSS for clean, fixed two-column layout
 custom_css = """
@@ -188,23 +205,20 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
                 interactive=False,
                 elem_classes=["confidence-text"]
             )
-            # Hidden component to track status class
-            status_class = gr.Textbox(visible=False)
 
     # Connect button
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output, status_class]
+        outputs=[status_output, result_output, confidence_output]
     )
 
-    # Update status display class
-    def update_status_class(status_class):
-        return gr.Textbox.update(elem_classes=["status-display", status_class])
+    # Update status display styling
+    def update_status_display(status, status_style):
+        return f"""<div class="status-display {status_style}">{status}</div>"""
     
-    status_class.change(
-        fn=update_status_class,
-        inputs=[status_class],
+    demo.load(
+        fn=lambda: update_status_display("", ""),
         outputs=[status_output]
     )
 
