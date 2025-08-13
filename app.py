@@ -18,10 +18,10 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "No file uploaded", "Please select a file to scan", ""
+        return "No file uploaded", "Please select a file to scan", "", ""
     
     if model is None:
-        return "Error", "Model not loaded properly", ""
+        return "Error", "Model not loaded properly", "", ""
     
     try:
         with open(file_path, "rb") as f:
@@ -44,18 +44,18 @@ def predict_pe(file_path):
         if malware_class:
             status = "THREAT DETECTED"
             result = "This file appears to be malicious"
-            status_style = "background-color: #ffebee; color: #c62828; border: 2px solid #ef9a9a;"
+            status_class = "threat-detected"
         else:
             status = "FILE IS CLEAN"
             result = "This file appears to be safe"
-            status_style = "background-color: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7;"
+            status_class = "file-clean"
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
         
-        return status, result, confidence_text, status_style
+        return status, result, confidence_text, status_class
         
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", ""
+        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", "error-status"
 
 # CSS for clean, fixed two-column layout
 custom_css = """
@@ -113,7 +113,6 @@ custom_css = """
     min-height: 60px;
     margin-bottom: 15px;
     text-align: center;
-    transition: all 0.3s ease;
 }
 
 .result-text, .confidence-text {
@@ -127,6 +126,24 @@ custom_css = """
     padding: 12px 35px !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
+}
+
+.file-clean {
+    background-color: #e8f5e9 !important;
+    color: #2e7d32 !important;
+    border: 2px solid #a5d6a7 !important;
+}
+
+.threat-detected {
+    background-color: #ffebee !important;
+    color: #c62828 !important;
+    border: 2px solid #ef9a9a !important;
+}
+
+.error-status {
+    background-color: #fff3e0 !important;
+    color: #e65100 !important;
+    border: 2px solid #ffcc80 !important;
 }
 """
 
@@ -171,12 +188,24 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
                 interactive=False,
                 elem_classes=["confidence-text"]
             )
+            # Hidden component to track status class
+            status_class = gr.Textbox(visible=False)
 
     # Connect button
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output, status_output]
+        outputs=[status_output, result_output, confidence_output, status_class]
+    )
+
+    # Update status display class
+    def update_status_class(status_class):
+        return gr.Textbox.update(elem_classes=["status-display", status_class])
+    
+    status_class.change(
+        fn=update_status_class,
+        inputs=[status_class],
+        outputs=[status_output]
     )
 
 if __name__ == "__main__":
