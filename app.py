@@ -5,8 +5,8 @@ import pefile
 from keras.models import load_model
 
 # Load model and feature names
-model = load_model("models/model_v2.keras")
-with open("models/feature_names.json", "r") as f:
+model = load_model("model_v2.keras")
+with open("feature_names.json", "r") as f:
     feature_names = json.load(f)
 
 def predict_pe(file_path):
