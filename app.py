@@ -18,10 +18,14 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "No file uploaded", "Please select a file to scan", ""
+        return gr.update(value="No file uploaded", interactive=False, elem_classes=["status-display"]),
+               "Please select a file to scan",
+               ""
     
     if model is None:
-        return "Error", "Model not loaded properly", ""
+        return gr.update(value="Error", interactive=False, elem_classes=["status-display"]),
+               "Model not loaded properly",
+               ""
     
     try:
         with open(file_path, "rb") as f:
@@ -43,22 +47,28 @@ def predict_pe(file_path):
         
         if malware_class:
             status = "THREAT DETECTED"
+            status_color = "#ff4d4d"  # red
             result = "This file appears to be malicious"
         else:
             status = "FILE IS CLEAN"
+            status_color = "#28a745"  # green
             result = "This file appears to be safe"
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
         
-        return status, result, confidence_text
+        # Update status box color dynamically
+        status_output = gr.update(value=status, elem_classes=["status-display"], style={"background-color": status_color, "color": "white"})
+        return status_output, result, confidence_text
         
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
+        return gr.update(value="Error", elem_classes=["status-display"], style={"background-color": "#ff4d4d", "color": "white"}), \
+               "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", \
+               ""
 
-# CSS for clean layout
+# CSS for layout and results
 custom_css = """
 .gradio-container {
-    max-width: 800px !important;
+    max-width: 900px !important;
     margin: 0 auto !important;
     padding: 30px !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
@@ -79,12 +89,22 @@ custom_css = """
     font-size: 1.05em;
 }
 
+.gr-row {
+    width: 100% !important;
+    margin: 0 !important;
+    gap: 30px;
+}
+
+.gr-column {
+    width: 50% !important;
+    min-width: 300px;
+}
+
 .upload-section {
     background: #f0f0f0;
     border-radius: 12px;
     padding: 25px;
     text-align: center;
-    margin-bottom: 20px;
     border: 2px dashed #ccc;
 }
 
@@ -93,21 +113,20 @@ custom_css = """
     background: #e6f0ff;
 }
 
-.results-section {
-    text-align: center;
-}
-
 .status-display {
     font-size: 1.5em;
     font-weight: bold;
     padding: 15px;
     border-radius: 8px;
+    min-height: 60px;
     margin-bottom: 15px;
+    color: white;
 }
 
 .result-text, .confidence-text {
     font-size: 1.1em;
     padding: 10px;
+    min-height: 50px;
 }
 
 .scan-btn {
@@ -118,14 +137,13 @@ custom_css = """
 }
 """
 
-with gr.Blocks(css=custom_css, title="Bantai") as demo:
+with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
     
     gr.HTML("""
         <h1 class="main-title">Malware Detector</h1>
         <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
     
-    # Two-column layout
     with gr.Row():
         # Left column: upload + scan
         with gr.Column(scale=1):
@@ -160,7 +178,6 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
                 elem_classes=["confidence-text"]
             )
 
-    # Connect button
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
