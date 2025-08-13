@@ -40,7 +40,7 @@ iface = gr.Interface(
     fn=predict_pe,
     inputs=gr.File(label="Upload PE File"),
     outputs=gr.JSON(label="Prediction"),
-    title="Bantai Malware Detector,
+    title="Bantai Malware Detector",
     description="Upload a Windows PE file (.exe, .dll) to predict whether it is malware or benign."
 )
 
