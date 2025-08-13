@@ -206,11 +206,11 @@ custom_css = """
 }
 """
 
-# Create the interface
+# Create the improved interface
 with gr.Blocks(css=custom_css, title="Malware Detector - Easy & Fast") as demo:
     
     gr.HTML("""
-        <h1 class="main-title">🛡️ Malware Detector</h1>
+        <h1 class="main-title">Malware Detector</h1>
         <p class="subtitle">Quick and easy malware scanning for Windows files</p>
     """)
     
@@ -219,72 +219,68 @@ with gr.Blocks(css=custom_css, title="Malware Detector - Easy & Fast") as demo:
         <div class="instructions">
             <h3>How to use:</h3>
             <ul>
-                <li><strong>Step 1:</strong> Click "Browse Files" below and select your file</li>
-                <li><strong>Step 2:</strong> Click "Scan File" button</li>
-                <li><strong>Step 3:</strong> Wait for results (usually takes 5-10 seconds)</li>
+                <li><strong>Step 1:</strong> Select your file below</li>
+                <li><strong>Step 2:</strong> Click "Scan File"</li>
+                <li><strong>Step 3:</strong> Wait for results (usually 5-10 seconds)</li>
             </ul>
-            <p><strong>Supported files:</strong> .exe, .dll, .sys (Windows executables and libraries)</p>
+            <p><strong>Supported files:</strong> .exe, .dll, .sys</p>
         </div>
     """)
     
-    # File upload section
+    # File upload and scan button
     with gr.Row():
         with gr.Column():
             file_input = gr.File(
-                label="📁 Select file to scan",
+                label="Select file to scan",
                 file_types=[".exe", ".dll", ".sys"],
                 type="filepath",
                 elem_classes=["upload-section"]
             )
-            
             scan_btn = gr.Button(
-                "🔍 Scan File",
+                "Scan File",
                 variant="primary",
                 size="lg",
                 elem_classes=["analyze-btn"]
             )
     
-    # Results section
-    gr.HTML('<div class="results-section">')
-    
-    status_output = gr.Textbox(
-        label="Status",
-        interactive=False,
-        elem_classes=["status-display"]
-    )
-    
-    result_output = gr.Textbox(
-        label="Result",
-        interactive=False,
-        elem_classes=["result-text"]
-    )
-    
-    recommendation_output = gr.Textbox(
-        label="Recommendation",
-        interactive=False,
-        elem_classes=["recommendation"]
-    )
-    
-    confidence_output = gr.Textbox(
-        label="Confidence Level",
-        interactive=False,
-        elem_classes=["file-info"]
-    )
-    
-    file_info_output = gr.Textbox(
-        label="File Information",
-        interactive=False,
-        elem_classes=["file-info"]
-    )
-    
-    api_info_output = gr.Textbox(
-        label="Technical Details",
-        interactive=False,
-        elem_classes=["file-info"]
-    )
-    
-    gr.HTML('</div>')
-    
+    # Results grouped section
+    with gr.Column(elem_classes=["results-section"]):
+        with gr.Row():
+            with gr.Column():
+                status_output = gr.Textbox(
+                    label="Status",
+                    interactive=False,
+                    elem_classes=["status-display"]
+                )
+                result_output = gr.Textbox(
+                    label="Result",
+                    interactive=False,
+                    elem_classes=["result-text"]
+                )
+                recommendation_output = gr.Textbox(
+                    label="Recommendation",
+                    interactive=False,
+                    elem_classes=["recommendation"]
+                )
+        
+        with gr.Row():
+            with gr.Column():
+                confidence_output = gr.Textbox(
+                    label="Confidence Level",
+                    interactive=False,
+                    elem_classes=["file-info"]
+                )
+                file_info_output = gr.Textbox(
+                    label="File Information",
+                    interactive=False,
+                    elem_classes=["file-info"]
+                )
+                api_info_output = gr.Textbox(
+                    label="Technical Details",
+                    interactive=False,
+                    elem_classes=["file-info"]
+                )
+
     # Event handler
     scan_btn.click(
         fn=predict_pe,
@@ -302,7 +298,7 @@ with gr.Blocks(css=custom_css, title="Malware Detector - Easy & Fast") as demo:
     # Footer
     gr.HTML("""
         <div class="footer-info">
-            <p><strong>⚠️ Important:</strong> This tool is for educational and research purposes only.</p>
+            <p><strong>Important:</strong> This tool is for educational and research purposes only.</p>
             <p>Always use multiple antivirus programs for critical security decisions.</p>
             <p><small>Malware Detector v2.0 • Powered by Machine Learning</small></p>
         </div>
