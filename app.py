@@ -18,18 +18,10 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return (
-            gr.update(value="No file uploaded", interactive=False, elem_classes=["status-display"]),
-            "Please select a file to scan",
-            ""
-        )
+        return "No file uploaded", "Please select a file to scan", ""
     
     if model is None:
-        return (
-            gr.update(value="Error", interactive=False, elem_classes=["status-display"]),
-            "Model not loaded properly",
-            ""
-        )
+        return "Error", "Model not loaded properly", ""
     
     try:
         with open(file_path, "rb") as f:
@@ -49,38 +41,21 @@ def predict_pe(file_path):
         confidence = float(prediction[0][0])
         malware_class = int((prediction > 0.5).astype(int)[0][0])
         
-        # Set status text and color
         if malware_class:
-            status_output = gr.update(
-                value="THREAT DETECTED",
-                elem_classes=["status-display"],
-                style={"background-color": "#ff4d4d", "color": "white"}
-            )
+            status = "THREAT DETECTED"
             result = "This file appears to be malicious"
         else:
-            status_output = gr.update(
-                value="FILE IS CLEAN",
-                elem_classes=["status-display"],
-                style={"background-color": "#28a745", "color": "white"}
-            )
+            status = "FILE IS CLEAN"
             result = "This file appears to be safe"
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
         
-        return status_output, result, confidence_text
-
+        return status, result, confidence_text
+        
     except Exception as e:
-        return (
-            gr.update(
-                value="Error",
-                elem_classes=["status-display"],
-                style={"background-color": "#ff4d4d", "color": "white"}
-            ),
-            "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).",
-            ""
-        )
+        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
 
-# CSS for layout and results
+# CSS for clean, fixed two-column layout
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -135,7 +110,6 @@ custom_css = """
     border-radius: 8px;
     min-height: 60px;
     margin-bottom: 15px;
-    color: white;
 }
 
 .result-text, .confidence-text {
@@ -159,7 +133,7 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
         <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
     
-    # Two-column layout
+    # Full-width two-column layout
     with gr.Row():
         # Left column: upload + scan
         with gr.Column(scale=1):
@@ -194,6 +168,7 @@ with gr.Blocks(css=custom_css, title="Malware Detector") as demo:
                 elem_classes=["confidence-text"]
             )
 
+    # Connect button
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
