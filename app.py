@@ -96,6 +96,10 @@ custom_css = """
     padding: 25px;
     text-align: center;
     border: 2px dashed #ccc;
+    min-height: 200px; /* keeps box tall enough for filename */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .upload-section:hover {
@@ -124,12 +128,25 @@ custom_css = """
     border-radius: 8px !important;
     font-weight: 600 !important;
 }
+
+/* Keep right column outputs aligned vertically */
+.gr-column:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 15px;
+}
+
+/* Fix file input height */
+input[type="file"] {
+    height: 60px !important;
+}
 """
 
 with gr.Blocks(css=custom_css, title="Bantai") as demo:
     
     gr.HTML("""
-        <h1 class="main-title">Malware Detector</h1>
+        <h1 class="main-title">BantAI</h1>
         <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
     
