@@ -18,11 +18,10 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return gr.update(value="No file uploaded", interactive=False, background_color="#ccffcc"), \
-               "Please select a file to scan", ""
+        return "No file uploaded", "Please select a file to scan", "", "status-clean"
 
     if model is None:
-        return gr.update(value="Error: Model not loaded", interactive=False, background_color="#ffcccc"), "", ""
+        return "Error: Model not loaded", "", "", "status-malware"
 
     try:
         with open(file_path, "rb") as f:
@@ -45,22 +44,21 @@ def predict_pe(file_path):
         if malware_class:
             status = "THREAT DETECTED"
             result = "This file appears to be malicious"
-            color = "#ffcccc"  # light red
+            status_class = "status-malware"
         else:
             status = "FILE IS CLEAN"
             result = "This file appears to be safe"
-            color = "#ccffcc"  # light green
+            status_class = "status-clean"
 
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
 
-        return gr.update(value=status, interactive=False, background_color=color), result, confidence_text
+        return status, result, confidence_text, status_class
 
     except Exception as e:
-        return gr.update(value="Error", interactive=False, background_color="#ffcccc"), \
-               "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
+        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", "status-malware"
 
 
-# Updated CSS with fixed horizontal layout
+# CSS including classes for status
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -121,6 +119,12 @@ custom_css = """
     border-radius: 8px;
     min-height: 60px;
 }
+.status-clean {
+    background-color: #ccffcc !important;
+}
+.status-malware {
+    background-color: #ffcccc !important;
+}
 .result-text, .confidence-text {
     font-size: 1.1em;
     padding: 15px;
@@ -163,7 +167,7 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
             status_output = gr.Textbox(
                 label="Status",
                 interactive=False,
-                elem_classes=["status-display"]
+                elem_classes=["status-display", "status-clean"]
             )
             result_output = gr.Textbox(
                 label="Result",
@@ -176,10 +180,11 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
                 elem_classes=["confidence-text"]
             )
 
+    # Scan button click
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output]
+        outputs=[status_output, result_output, confidence_output, status_output]  # last one changes class
     )
 
 if __name__ == "__main__":
