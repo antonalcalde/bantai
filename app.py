@@ -18,9 +18,10 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "No file uploaded", "Please select a file to scan", ""
+        return gr.Textbox.update(value="No file uploaded", interactive=False, **{"elem_classes": "status-display"}), \
+               "Please select a file to scan", ""
     if model is None:
-        return "Error", "Model not loaded properly", ""
+        return gr.Textbox.update(value="Error: Model not loaded", interactive=False), "", ""
     
     try:
         with open(file_path, "rb") as f:
@@ -43,14 +44,21 @@ def predict_pe(file_path):
         if malware_class:
             status = "THREAT DETECTED"
             result = "This file appears to be malicious"
+            color = "#ffcccc"  # light red
         else:
             status = "FILE IS CLEAN"
             result = "This file appears to be safe"
+            color = "#ccffcc"  # light green
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
-        return status, result, confidence_text
+        
+        # Update the textbox style dynamically
+        return gr.Textbox.update(value=status, interactive=False, **{"style": {"background-color": color}}), result, confidence_text
+
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
+        return gr.Textbox.update(value="Error", interactive=False, **{"style": {"background-color": "#ffcccc"}}), \
+               "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
+
 
 # Updated CSS with fixed horizontal layout
 custom_css = """
@@ -130,7 +138,7 @@ custom_css = """
 
 with gr.Blocks(css=custom_css, title="Bantai") as demo:
     gr.HTML("""
-    <h1 class="main-title">Malware Detector</h1>
+    <h1 class="main-title">Bantai</h1>
     <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
 
