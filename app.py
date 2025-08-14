@@ -18,10 +18,12 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "Awaiting file upload...", "", "", ""  # no color initially
+        status_html = "<div style='padding:15px; border-radius:8px; min-height:60px;'>Awaiting file upload...</div>"
+        return status_html, "Please select a file to scan", ""
 
     if model is None:
-        return "Error: Model not loaded", "", "", "status-malware"
+        status_html = "<div style='padding:15px; border-radius:8px; min-height:60px; background-color:#ffcccc; font-weight:bold; font-size:1.5em;'>Error</div>"
+        return status_html, "", ""
 
     try:
         with open(file_path, "rb") as f:
@@ -42,24 +44,22 @@ def predict_pe(file_path):
         malware_class = int((prediction > 0.5).astype(int)[0][0])
 
         if malware_class:
-            status_text = "Malware"           # displayed text
+            status_html = "<div style='padding:15px; border-radius:8px; min-height:60px; background-color:#ffcccc; font-weight:bold; font-size:1.5em;'>Malware</div>"
             result = "This file appears to be malicious"
-            status_class = "status-malware"   # background color
+            confidence_text = f"Confidence: {confidence*100:.1f}%"
         else:
-            status_text = "Clean"             # displayed text
+            status_html = "<div style='padding:15px; border-radius:8px; min-height:60px; background-color:#ccffcc; font-weight:bold; font-size:1.5em;'>Clean</div>"
             result = "This file appears to be safe"
-            status_class = "status-clean"     # background color
+            confidence_text = f"Confidence: {(1-confidence)*100:.1f}%"
 
-        confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
-
-        return status_text, result, confidence_text, status_class
+        return status_html, result, confidence_text
 
     except Exception as e:
-        return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", "status-malware"
+        status_html = "<div style='padding:15px; border-radius:8px; min-height:60px; background-color:#ffcccc; font-weight:bold; font-size:1.5em;'>Error</div>"
+        return status_html, "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
 
 
-
-# CSS including classes for status
+# CSS including fixed layout
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -113,19 +113,6 @@ custom_css = """
     border-color: #007bff;
     background: #e6f0ff;
 }
-.status-display {
-    font-size: 1.5em;
-    font-weight: bold;
-    padding: 15px;
-    border-radius: 8px;
-    min-height: 60px;
-}
-.status-clean {
-    background-color: #ccffcc !important;
-}
-.status-malware {
-    background-color: #ffcccc !important;
-}
 .result-text, .confidence-text {
     font-size: 1.1em;
     padding: 15px;
@@ -165,11 +152,8 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
 
         # Right column: outputs
         with gr.Column(elem_classes=["results-column"]):
-            status_output = gr.Textbox(
-                label="Status",
-                value="Awaiting file upload...",
-                interactive=False,
-                elem_classes=["status-display"]
+            status_output = gr.HTML(
+                "<div style='padding:15px; border-radius:8px; min-height:60px;'>Awaiting file upload...</div>"
             )
             result_output = gr.Textbox(
                 label="Result",
@@ -186,7 +170,7 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output, status_output]  
+        outputs=[status_output, result_output, confidence_output]
     )
 
 if __name__ == "__main__":
