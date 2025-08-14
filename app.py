@@ -52,7 +52,7 @@ def predict_pe(file_path):
     except Exception as e:
         return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
 
-# Updated CSS with fixed layout
+# Updated CSS with fixed horizontal layout
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -73,18 +73,24 @@ custom_css = """
     margin-bottom: 30px;
     font-size: 1.05em;
 }
-.gr-row {
+.layout-row {
     display: flex !important;
+    flex-direction: row !important;
     width: 100% !important;
-    margin: 0 !important;
-    gap: 30px;
-    align-items: stretch;
+    gap: 30px !important;
 }
-.gr-column {
+.upload-column {
     flex: 1 !important;
     min-width: 300px !important;
     display: flex !important;
     flex-direction: column !important;
+}
+.results-column {
+    flex: 1 !important;
+    min-width: 300px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 15px !important;
 }
 .upload-section {
     background: #f0f0f0;
@@ -92,19 +98,13 @@ custom_css = """
     padding: 25px;
     text-align: center;
     border: 2px dashed #ccc;
-    flex-grow: 1;
+    height: 100%;
     display: flex;
     flex-direction: column;
-    min-height: 300px;
 }
 .upload-section:hover {
     border-color: #007bff;
     background: #e6f0ff;
-}
-.results-column {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
 }
 .status-display {
     font-size: 1.5em;
@@ -112,21 +112,19 @@ custom_css = """
     padding: 15px;
     border-radius: 8px;
     min-height: 60px;
-    margin-bottom: 0;
-    flex-shrink: 0;
 }
 .result-text, .confidence-text {
     font-size: 1.1em;
     padding: 15px;
     min-height: 50px;
-    flex-grow: 1;
 }
 .scan-btn {
     font-size: 1.1em !important;
     padding: 12px 35px !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
-    margin-top: auto !important;
+    margin-top: 20px !important;
+    width: 100%;
 }
 """
 
@@ -136,9 +134,9 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
     <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
 
-    with gr.Row():
+    with gr.Row(elem_classes=["layout-row"]):
         # Left column: upload + scan
-        with gr.Column():
+        with gr.Column(elem_classes=["upload-column"]):
             file_input = gr.File(
                 label="Select file to scan",
                 file_types=[".exe", ".dll", ".sys"],
