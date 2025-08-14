@@ -41,14 +41,14 @@ def predict_pe(file_path):
         confidence = float(prediction[0][0])
         malware_class = int((prediction > 0.5).astype(int)[0][0])
 
-        if malware_class:
-            status = "THREAT DETECTED"
-            result = "This file appears to be malicious"
-            status_class = "status-malware"
-        else:
-            status = "FILE IS CLEAN"
-            result = "This file appears to be safe"
-            status_class = "status-clean"
+if malware_class:
+    status = "THREAT DETECTED"
+    result = "This file appears to be malicious"
+    status_class = "status-malware"   
+else:
+    status = "FILE IS CLEAN"
+    result = "This file appears to be safe"
+    status_class = "status-clean"     
 
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
 
@@ -167,7 +167,7 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
             status_output = gr.Textbox(
                 label="Status",
                 interactive=False,
-                elem_classes=["status-display", "status-clean"]
+                elem_classes=["status-display"]
             )
             result_output = gr.Textbox(
                 label="Result",
