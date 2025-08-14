@@ -18,7 +18,7 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return "No file uploaded", "Please select a file to scan", "", "status-clean"
+        return "Awaiting file upload...", "", "", ""  # no color initially
 
     if model is None:
         return "Error: Model not loaded", "", "", "status-malware"
@@ -42,20 +42,21 @@ def predict_pe(file_path):
         malware_class = int((prediction > 0.5).astype(int)[0][0])
 
         if malware_class:
-            status = "THREAT DETECTED"
+            status_text = "Malware"           # displayed text
             result = "This file appears to be malicious"
-            status_class = "status-malware"
+            status_class = "status-malware"   # background color
         else:
-            status = "FILE IS CLEAN"
+            status_text = "Clean"             # displayed text
             result = "This file appears to be safe"
-            status_class = "status-clean"
+            status_class = "status-clean"     # background color
 
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
 
-        return status, result, confidence_text, status_class
+        return status_text, result, confidence_text, status_class
 
     except Exception as e:
         return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", "", "status-malware"
+
 
 
 # CSS including classes for status
@@ -166,6 +167,7 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
         with gr.Column(elem_classes=["results-column"]):
             status_output = gr.Textbox(
                 label="Status",
+                value="Awaiting file upload...",
                 interactive=False,
                 elem_classes=["status-display"]
             )
@@ -184,7 +186,7 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
-        outputs=[status_output, result_output, confidence_output, status_output]  # last one changes class
+        outputs=[status_output, result_output, confidence_output, status_output]  
     )
 
 if __name__ == "__main__":
