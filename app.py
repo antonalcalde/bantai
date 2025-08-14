@@ -19,7 +19,6 @@ except Exception as e:
 def predict_pe(file_path):
     if file_path is None:
         return "No file uploaded", "Please select a file to scan", ""
-    
     if model is None:
         return "Error", "Model not loaded properly", ""
     
@@ -34,7 +33,7 @@ def predict_pe(file_path):
                 for imp in entry.imports:
                     if imp.name:
                         apis.add(imp.name.decode().lower())
-
+        
         vector = [1 if api in apis else 0 for api in feature_names]
         input_data = np.array([vector])
         prediction = model.predict(input_data, verbose=0)
@@ -49,13 +48,11 @@ def predict_pe(file_path):
             result = "This file appears to be safe"
         
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
-        
         return status, result, confidence_text
-        
     except Exception as e:
         return "Error", "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
 
-# CSS for clean, fixed two-column layout
+# Updated CSS with fixed layout
 custom_css = """
 .gradio-container {
     max-width: 900px !important;
@@ -63,7 +60,6 @@ custom_css = """
     padding: 30px !important;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
 }
-
 .main-title {
     text-align: center;
     color: #222;
@@ -71,89 +67,78 @@ custom_css = """
     font-size: 2em;
     font-weight: 700;
 }
-
 .subtitle {
     text-align: center;
     color: #555;
     margin-bottom: 30px;
     font-size: 1.05em;
 }
-
 .gr-row {
+    display: flex !important;
     width: 100% !important;
     margin: 0 !important;
     gap: 30px;
+    align-items: stretch;
 }
-
 .gr-column {
-    width: 50% !important;
-    min-width: 300px;
+    flex: 1 !important;
+    min-width: 300px !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
-
 .upload-section {
     background: #f0f0f0;
     border-radius: 12px;
     padding: 25px;
     text-align: center;
     border: 2px dashed #ccc;
-    min-height: 200px; /* keeps box tall enough for filename */
+    flex-grow: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    min-height: 300px;
 }
-
 .upload-section:hover {
     border-color: #007bff;
     background: #e6f0ff;
 }
-
+.results-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
 .status-display {
     font-size: 1.5em;
     font-weight: bold;
     padding: 15px;
     border-radius: 8px;
     min-height: 60px;
-    margin-bottom: 15px;
+    margin-bottom: 0;
+    flex-shrink: 0;
 }
-
 .result-text, .confidence-text {
     font-size: 1.1em;
-    padding: 10px;
+    padding: 15px;
     min-height: 50px;
+    flex-grow: 1;
 }
-
 .scan-btn {
     font-size: 1.1em !important;
     padding: 12px 35px !important;
     border-radius: 8px !important;
     font-weight: 600 !important;
-}
-
-/* Keep right column outputs aligned vertically */
-.gr-column:nth-child(2) {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 15px;
-}
-
-/* Fix file input height */
-input[type="file"] {
-    height: 60px !important;
+    margin-top: auto !important;
 }
 """
 
 with gr.Blocks(css=custom_css, title="Bantai") as demo:
-    
     gr.HTML("""
-        <h1 class="main-title">BantAI</h1>
-        <p class="subtitle">Scan Windows files for malware quickly and easily</p>
+    <h1 class="main-title">Malware Detector</h1>
+    <p class="subtitle">Scan Windows files for malware quickly and easily</p>
     """)
-    
-    # Full-width two-column layout
+
     with gr.Row():
         # Left column: upload + scan
-        with gr.Column(scale=1):
+        with gr.Column():
             file_input = gr.File(
                 label="Select file to scan",
                 file_types=[".exe", ".dll", ".sys"],
@@ -166,9 +151,9 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
                 size="lg",
                 elem_classes=["scan-btn"]
             )
-        
+
         # Right column: outputs
-        with gr.Column(scale=1):
+        with gr.Column(elem_classes=["results-column"]):
             status_output = gr.Textbox(
                 label="Status",
                 interactive=False,
@@ -185,7 +170,6 @@ with gr.Blocks(css=custom_css, title="Bantai") as demo:
                 elem_classes=["confidence-text"]
             )
 
-    # Connect button
     scan_btn.click(
         fn=predict_pe,
         inputs=[file_input],
