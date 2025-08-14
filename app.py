@@ -18,15 +18,16 @@ except Exception as e:
 
 def predict_pe(file_path):
     if file_path is None:
-        return gr.Textbox.update(value="No file uploaded", interactive=False, **{"elem_classes": "status-display"}), \
+        return gr.update(value="No file uploaded", interactive=False, background_color="#ccffcc"), \
                "Please select a file to scan", ""
+
     if model is None:
-        return gr.Textbox.update(value="Error: Model not loaded", interactive=False), "", ""
-    
+        return gr.update(value="Error: Model not loaded", interactive=False, background_color="#ffcccc"), "", ""
+
     try:
         with open(file_path, "rb") as f:
             file_bytes = f.read()
-        
+
         pe = pefile.PE(data=file_bytes)
         apis = set()
         if hasattr(pe, 'DIRECTORY_ENTRY_IMPORT'):
@@ -34,13 +35,13 @@ def predict_pe(file_path):
                 for imp in entry.imports:
                     if imp.name:
                         apis.add(imp.name.decode().lower())
-        
+
         vector = [1 if api in apis else 0 for api in feature_names]
         input_data = np.array([vector])
         prediction = model.predict(input_data, verbose=0)
         confidence = float(prediction[0][0])
         malware_class = int((prediction > 0.5).astype(int)[0][0])
-        
+
         if malware_class:
             status = "THREAT DETECTED"
             result = "This file appears to be malicious"
@@ -49,14 +50,13 @@ def predict_pe(file_path):
             status = "FILE IS CLEAN"
             result = "This file appears to be safe"
             color = "#ccffcc"  # light green
-        
+
         confidence_text = f"Confidence: {confidence*100:.1f}%" if malware_class else f"Confidence: {(1-confidence)*100:.1f}%"
-        
-        # Update the textbox style dynamically
-        return gr.Textbox.update(value=status, interactive=False, **{"style": {"background-color": color}}), result, confidence_text
+
+        return gr.update(value=status, interactive=False, background_color=color), result, confidence_text
 
     except Exception as e:
-        return gr.Textbox.update(value="Error", interactive=False, **{"style": {"background-color": "#ffcccc"}}), \
+        return gr.update(value="Error", interactive=False, background_color="#ffcccc"), \
                "Could not analyze file. Make sure it's a valid Windows executable (.exe, .dll, .sys).", ""
 
 
